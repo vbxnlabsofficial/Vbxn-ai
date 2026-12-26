@@ -3,204 +3,171 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VBXN AI</title><style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- background:#08060d;
- color:white;
- font-family:Arial,sans-serif;
+* {
+  box-sizing: border-box;
 }
 
-header{
- padding:22px;
- background:#100b19;
- border-bottom:1px solid #7026a8;
- display:flex;
- justify-content:space-between;
- align-items:center;
+body {
+  margin: 0;
+  background: #08060d;
+  color: white;
+  font-family: Arial, sans-serif;
 }
 
-.logo{
- color:#c77dff;
- font-size:25px;
- font-weight:bold;
- letter-spacing:3px;
+header {
+  text-align: center;
+  padding: 28px 15px;
+  border-bottom: 1px solid #321747;
 }
 
-.status{color:#a76bff;font-size:12px}
-
-main{
- max-width:750px;
- margin:auto;
- padding:20px;
+header h1 {
+  font-size: 34px;
+  margin: 0;
 }
 
-h1{text-align:center;margin-top:55px}
-
-.subtitle{text-align:center;color:#aaa}
-
-#chat{
- margin-top:30px;
- height:55vh;
- overflow-y:auto;
- padding:12px;
+header p {
+  color: #aaa;
 }
 
-.message{
- padding:14px;
- margin:12px 0;
- border-radius:12px;
- line-height:1.5;
- overflow-wrap:anywhere;
+#chat {
+  max-width: 750px;
+  margin: auto;
+  padding: 20px;
+  min-height: 65vh;
 }
 
-.user{
- background:#251338;
- margin-left:35px;
+.message {
+  padding: 16px;
+  margin: 15px 0;
+  border-radius: 20px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.bot{
- background:#15101d;
- border:1px solid #52217b;
- margin-right:35px;
+.user {
+  background: #29143b;
+  margin-left: 15%;
 }
 
-.controls{
- display:flex;
- gap:8px;
- position:sticky;
- bottom:0;
- background:#08060d;
- padding:12px 0;
+.bot {
+  background: #15101d;
+  border: 1px solid #7132a0;
+  margin-right: 15%;
 }
 
-input{
- flex:1;
- min-width:0;
- padding:15px;
- border-radius:12px;
- border:1px solid #7434a5;
- background:#15101d;
- color:white;
- outline:none;
+#input-area {
+  display: flex;
+  gap: 12px;
+  max-width: 750px;
+  margin: auto;
+  padding: 15px;
 }
 
-button{
- background:#8b35d1;
- border:0;
- color:white;
- padding:14px;
- border-radius:12px;
- font-weight:bold;
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 18px;
+  border: 2px solid #7132a0;
+  background: #15101d;
+  color: white;
+  font-size: 17px;
+  outline: none;
 }
 
-button:disabled{
- opacity:.5;
+button {
+  padding: 15px 22px;
+  border: none;
+  border-radius: 18px;
+  background: #8b35d1;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
 }
 
-footer{
- text-align:center;
- color:#666;
- font-size:12px;
- padding:20px;
+button:disabled {
+  opacity: 0.5;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  padding: 25px;
 }
 </style></head><body><header>
- <div class="logo">VBXN AI</div>
- <div class="status">● ONLINE</div>
-</header><main><h1>Welcome to VBXN AI</h1>
-<p class="subtitle">Your personal AI assistant.</p><div id="chat">
- <div class="message bot">
-  Hello! I'm VBXN AI. What can I help you with today?
- </div>
-</div><div class="controls">
- <input id="input" placeholder="Message VBXN AI..." />
- <button id="send">SEND</button>
-</div></main><footer>VBXN AI © 2026</footer><script>
+  <h1>VBXN AI</h1>
+  <p>Your personal AI assistant.</p>
+</header><div id="chat">
+  <div class="message bot">
+    Hello! I'm VBXN AI. What can I help you with today?
+  </div>
+</div><div id="input-area">
+  <input
+    id="message"
+    type="text"
+    placeholder="Message VBXN AI..."
+    autocomplete="off"
+  >
+  <button id="send" onclick="sendMessage()">SEND</button>
+</div><footer>VBXN AI © 2026</footer><script>
+const API_URL = "https://vbxn-ai-brain.burnjan328.workers.dev";
 
- const API_URL = "https://vbxn-ai-brain.burnjan328.workers.dev";
-
-const input = document.getElementById("input");
 const chat = document.getElementById("chat");
+const input = document.getElementById("message");
 const sendButton = document.getElementById("send");
 
-let busy = false;
-
-function addMessage(text,type){
- const div = document.createElement("div");
- div.className = "message " + type;
- div.textContent = text;
- chat.appendChild(div);
- chat.scrollTop = chat.scrollHeight;
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+  chat.appendChild(message);
+  message.scrollIntoView({ behavior: "smooth" });
+  return message;
 }
 
-async function sendMessage(){
+async function sendMessage() {
+  const text = input.value.trim();
 
- const text = input.value.trim();
+  if (!text || sendButton.disabled) return;
 
- if(!text || busy) return;
+  addMessage(text, "user");
+  input.value = "";
+  sendButton.disabled = true;
 
- addMessage(text,"user");
- input.value = "";
+  const loading = addMessage("VBXN AI is thinking...", "bot");
 
- busy = true;
- sendButton.disabled = true;
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text
+      })
+    });
 
- const loading = document.createElement("div");
- loading.className = "message bot";
- loading.textContent = "VBXN AI is thinking...";
- chat.appendChild(loading);
+    const data = await response.json();
 
- try{
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
+    }
 
-  const response = await fetch(API_URL,{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json"
-   },
-   body:JSON.stringify({
-    message:text
-   })
-  });
+    loading.textContent = data.reply || "No reply received.";
 
-  const data = await response.json();
-
-  loading.remove();
-
-  if(!response.ok){
-   throw new Error(data.error || "Server error");
+  } catch (error) {
+    loading.textContent =
+      "Connection error: " + error.message;
   }
 
-  addMessage(
-   data.reply || "No response received.",
-   "bot"
-  );
-
- }catch(error){
-
-  loading.remove();
-
-  addMessage(
-   "Connection error: " + error.message,
-   "bot"
-  );
-
- }finally{
-
-  busy = false;
   sendButton.disabled = false;
   input.focus();
-
- }
 }
 
-sendButton.addEventListener("click",sendMessage);
-
-input.addEventListener("keydown",event=>{
- if(event.key === "Enter"){
-  sendMessage();
- }
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
-
 </script></body>
 </html>
