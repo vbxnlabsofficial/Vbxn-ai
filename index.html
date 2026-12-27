@@ -17,16 +17,22 @@ body {
 header {
   text-align: center;
   padding: 28px 15px;
-  border-bottom: 1px solid #321747;
+  border-bottom: 1px solid #7132a0;
 }
 
 header h1 {
   font-size: 34px;
   margin: 0;
+  color: #c77aff;
 }
 
 header p {
   color: #aaa;
+}
+
+#status {
+  color: #8bdb9b;
+  font-size: 13px;
 }
 
 #chat {
@@ -40,8 +46,9 @@ header p {
   padding: 16px;
   margin: 15px 0;
   border-radius: 20px;
-  line-height: 1.5;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .user {
@@ -61,6 +68,9 @@ header p {
   max-width: 750px;
   margin: auto;
   padding: 15px;
+  position: sticky;
+  bottom: 0;
+  background: #08060d;
 }
 
 input {
@@ -75,6 +85,10 @@ input {
   outline: none;
 }
 
+input:focus {
+  border-color: #c77aff;
+}
+
 button {
   padding: 15px 22px;
   border: none;
@@ -83,10 +97,12 @@ button {
   color: white;
   font-weight: bold;
   font-size: 16px;
+  cursor: pointer;
 }
 
 button:disabled {
   opacity: 0.5;
+  cursor: not-allowed;
 }
 
 footer {
@@ -94,9 +110,16 @@ footer {
   color: #777;
   padding: 25px;
 }
+
+@media(max-width: 500px) {
+  .user { margin-left: 8%; }
+  .bot { margin-right: 8%; }
+  button { padding: 14px; }
+}
 </style></head><body><header>
   <h1>VBXN AI</h1>
   <p>Your personal AI assistant.</p>
+  <div id="status">● Online</div>
 </header><div id="chat">
   <div class="message bot">
     Hello! I'm VBXN AI. What can I help you with today?
@@ -115,13 +138,16 @@ const API_URL = "https://vbxn-ai-brain.burnjan328.workers.dev";
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const sendButton = document.getElementById("send");
+const status = document.getElementById("status");
 
 function addMessage(text, type) {
   const message = document.createElement("div");
   message.className = "message " + type;
   message.textContent = text;
+
   chat.appendChild(message);
   message.scrollIntoView({ behavior: "smooth" });
+
   return message;
 }
 
@@ -131,8 +157,10 @@ async function sendMessage() {
   if (!text || sendButton.disabled) return;
 
   addMessage(text, "user");
+
   input.value = "";
   sendButton.disabled = true;
+  status.textContent = "● Thinking...";
 
   const loading = addMessage("VBXN AI is thinking...", "bot");
 
@@ -153,15 +181,20 @@ async function sendMessage() {
       throw new Error(data.error || "Server error");
     }
 
-    loading.textContent = data.reply || "No reply received.";
+    loading.textContent =
+      data.reply || "No response received.";
+
+    status.textContent = "● Online";
 
   } catch (error) {
     loading.textContent =
-      "Connection error: " + error.message;
-  }
+      "Sorry! Something went wrong.\n" + error.message;
 
-  sendButton.disabled = false;
-  input.focus();
+    status.textContent = "● Connection problem";
+  } finally {
+    sendButton.disabled = false;
+    input.focus();
+  }
 }
 
 input.addEventListener("keydown", function(event) {
